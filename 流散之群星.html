@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流散之群星：交互式犹太民族史诗</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ====== 基础变量与重置 ====== */
+        :root {
+            --color-bg-dark: #0a1a2f;
+            --color-bg-card: #1a2b44;
+            --color-primary: #d4af37;
+            --color-secondary: #8b0000;
+            --color-text-light: #f5f1e8;
+            --color-text-dim: #b8ab9a;
+            --color-border: rgba(212, 175, 55, 0.4);
+            --color-accent: #4a90e2;
+            --color-accent-light: #6aa9ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        h1, h2, h3 { font-family: 'Cinzel', serif; font-weight: 700; }
+        .hidden { display: none !important; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* ====== 第一层：史诗封面 ====== */
+        #cover-layer {
+            position: fixed; width: 100%; height: 100vh;
+            background: linear-gradient(rgba(10, 26, 47, 0.85), rgba(10, 26, 47, 0.95)), url('images/cover_bg.png') center/cover no-repeat;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; z-index: 100; padding: 20px;
+        }
+        .epic-title {
+            font-size: 4em; color: var(--color-primary); margin-bottom: 0.5em;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
+        }
+        .epic-subtitle {
+            font-size: 1.4em; color: var(--color-text-dim); max-width: 800px;
+            margin-bottom: 3em; font-weight: 300;
+        }
+        #enter-btn {
+            padding: 18px 50px; font-size: 1.2em;
+            background: transparent; color: var(--color-primary);
+            border: 2px solid var(--color-primary); border-radius: 50px;
+            cursor: pointer; transition: all 0.4s ease;
+            font-family: 'Cinzel', serif; letter-spacing: 1px;
+        }
+        #enter-btn:hover {
+            background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* ====== 第二层：时空地图 ====== */
+        #map-layer {
+            min-height: 100vh; padding-top: 40px;
+            background: linear-gradient(135deg, #0c1525 0%, #0a1a2f 50%, #111c36 100%);
+            position: relative;
+        }
+        #map-layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 50%);
+            z-index: 0;
+        }
+        .layer-header {
+            text-align: center; padding-bottom: 40px;
+            border-bottom: 1px solid var(--color-border); margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .layer-header h1 { 
+            font-size: 2.8em; 
+            color: var(--color-primary); 
+            margin-bottom: 15px; 
+            background: linear-gradient(90deg, var(--color-primary), #ffcc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .layer-header p { 
+            font-size: 1.2em; 
+            color: var(--color-text-dim); 
+            max-width: 700px; 
+            margin: 0 auto; 
+            line-height: 1.8;
+        }
+
+        /* 地图容器 - 重新设计 */
+        .map-visual-container {
+            background: linear-gradient(145deg, rgba(26, 43, 68, 0.9), rgba(10, 26, 47, 0.9));
+            border-radius: 20px; 
+            padding: 30px;
+            margin-bottom: 40px; 
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 40px; 
+            align-items: flex-start;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* 地图区域 - 新的尺寸和样式 */
+        .map-area {
+            flex: 1; 
+            min-width: 300px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .map-title {
+            font-size: 1.3em;
+            color: var(--color-text-light);
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 50px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            align-self: flex-start;
+        }
+        
+        #history-map {
+            width: 100%;
+            height: 380px; /* 接近626x351的比例，调整为380px高度，宽度自适应 */
+            position: relative;
+            background: url('images/map_bg.png') center/contain no-repeat;
+            border-radius: 12px; 
+            overflow: hidden; 
+            border: 2px solid rgba(139, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+        
+        /* 地图点 */
+        .map-point {
+            position: absolute; 
+            width: 24px; 
+            height: 24px;
+            background: var(--color-secondary); 
+            border-radius: 50%;
+            transform: translate(-50%, -50%); 
+            cursor: pointer;
+            border: 3px solid #fff; 
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.9);
+            transition: all 0.3s ease; 
+            z-index: 10;
+        }
+        .map-point:hover { 
+            transform: translate(-50%, -50%) scale(1.4); 
+            box-shadow: 0 0 25px rgba(139, 0, 0, 1);
+        }
+        .map-point.active { 
+            animation: pointPulse 1.5s infinite; 
+            z-index: 11;
+        }
+        .map-point.locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.4);
+            pointer-events: none;
+        }
+        @keyframes pointPulse {
+            0% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 18px rgba(139, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0); }
+        }
+
+        /* 信息侧边栏 - 重新设计 */
+        .story-sidebar {
+            flex: 0 0 400px; 
+            background: linear-gradient(145deg, rgba(26, 43, 68, 0.8), rgba(10, 26, 47, 0.8));
+            border-radius: 16px; 
+            padding: 30px; 
+            border-left: 4px solid var(--color-primary);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .story-sidebar h2 { 
+            color: var(--color-primary); 
+            margin-bottom: 10px; 
+            font-size: 1.8em; 
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .story-year { 
+            color: var(--color-secondary); 
+            font-size: 1.2em; 
+            margin-bottom: 20px; 
+            font-weight: bold;
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(139, 0, 0, 0.15);
+            border-radius: 50px;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+        .story-sidebar img {
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            border-radius: 10px;
+            margin-bottom: 25px; 
+            border: 1px solid var(--color-border);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .story-content p { 
+            margin-bottom: 15px; 
+            color: var(--color-text-dim); 
+            line-height: 1.8;
+        }
+        .story-content strong { 
+            color: var(--color-text-light); 
+            font-weight: 700;
+        }
+
+        /* 维基百科链接样式 */
+        .wiki-reference {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--color-border);
+        }
+        .wiki-reference p {
+            color: var(--color-text-dim);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        .wiki-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #8ab4f8;
+            border: 1px solid #8ab4f8;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .wiki-btn:hover {
+            background: rgba(138, 180, 248, 0.15);
+            box-shadow: 0 0 10px rgba(138, 180, 248, 0.4);
+        }
+
+        /* 控制栏 - 重新设计 */
+        .map-controls {
+            display: flex; 
+            justify-content: center; 
+            gap: 25px; 
+            flex-wrap: wrap;
+            padding: 25px; 
+            background: linear-gradient(145deg, rgba(26, 43, 68, 0.6), rgba(10, 26, 47, 0.6));
+            border-radius: 20px; 
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+            margin-top: 20px;
+        }
+        .ctrl-btn {
+            padding: 16px 40px; 
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(74, 144, 226, 0.15));
+            color: var(--color-primary); 
+            border: 1px solid var(--color-primary);
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.3s;
+            font-size: 1.05em; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .ctrl-btn:hover {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(74, 144, 226, 0.3));
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .ctrl-btn:nth-child(2) {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.15), rgba(212, 175, 55, 0.15));
+            border-color: var(--color-secondary);
+            color: #ff9999;
+        }
+        
+        .ctrl-btn:nth-child(2):hover {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.3), rgba(212, 175, 55, 0.3));
+            box-shadow: 0 8px 25px rgba(139, 0, 0, 0.3);
+        }
+
+        /* ====== 第三层：记忆长廊 ====== */
+        #hall-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: linear-gradient(to right, #0a0e14, #0a1a2f);
+            z-index: 90; overflow: hidden; display: flex; flex-direction: column;
+        }
+        .hall-scroll-wrapper {
+            flex: 1; position: relative; overflow: hidden;
+        }
+        .hall-container {
+            display: flex; height: 100%; align-items: center;
+            padding-left: 10vw; padding-right: 10vw;
+            transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        /* 时代展厅 */
+        .era-hall {
+            flex: 0 0 auto; width: 320px; height: 75vh; margin-right: 70px;
+            background: rgba(26, 43, 68, 0.85); border-radius: 20px;
+            border: 2px solid var(--color-border); padding: 30px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; backdrop-filter: blur(5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.5s ease;
+        }
+        .era-hall:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+        .era-title {
+            font-size: 1.7em; color: var(--color-primary); margin-bottom: 30px;
+            text-align: center; border-bottom: 1px solid rgba(212, 175, 55, 0.5);
+            padding-bottom: 15px; width: 100%;
+        }
+        /* 信物 */
+        .artifact {
+            width: 130px; height: 130px; background: rgba(10, 26, 47, 0.9);
+            border-radius: 50%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; cursor: pointer;
+            border: 3px solid transparent; transition: all 0.5s; margin-bottom: 20px;
+        }
+        .artifact:hover {
+            border-color: var(--color-primary); transform: scale(1.1) rotate(8deg);
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.7);
+        }
+        .artifact-img { width: 65px; height: 65px; object-fit: contain; filter: brightness(0.9) sepia(0.3); }
+        .artifact-name { color: var(--color-text-light); margin-top: 12px; font-size: 0.95em; text-align: center; }
+
+        /* 长廊导航箭头 */
+        .hall-nav {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(212, 175, 55, 0.15); color: var(--color-primary);
+            width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 20; font-size: 1.5em; transition: all 0.3s;
+        }
+        .hall-nav:hover { background: rgba(212, 175, 55, 0.3); }
+        #hall-nav-prev { left: 30px; }
+        #hall-nav-next { right: 30px; }
+
+        /* Kosher 聊天室入口 */
+        .kosher-hall {
+            border-color: rgba(212, 175, 55, 0.7);
+            background: rgba(26, 43, 68, 0.9);
+            justify-content: center;
+        }
+        .kosher-hall .era-title { border-bottom: none; color: #ffcc00; }
+        .chat-enter-btn {
+            padding: 18px 40px; margin-top: 25px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(139, 0, 0, 0.25));
+            color: #ffcc00; border: 2px solid #ffcc00; border-radius: 50px;
+            text-decoration: none; font-size: 1.1em; font-weight: bold;
+            display: flex; align-items: center; gap: 12px; transition: all 0.4s;
+        }
+        .chat-enter-btn:hover {
+            background: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* 返回按钮 */
+        #back-to-map-btn {
+            display: block; margin: 30px auto; padding: 16px 45px;
+            background: rgba(139, 0, 0, 0.2); color: #ff9999;
+            border: 1px solid var(--color-secondary); border-radius: 10px;
+            cursor: pointer; font-family: 'Cinzel', serif; font-size: 1.1em;
+        }
+
+        /* ====== 故事模态框 ====== */
+        .story-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 26, 47, 0.95);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #1a2b44, #0a1a2f);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid var(--color-primary);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            color: var(--color-text-light);
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 32px;
+            color: var(--color-text-dim);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .close-modal:hover {
+            color: var(--color-primary);
+        }
+        .modal-person-name {
+            color: var(--color-primary);
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            border-bottom: 2px dashed rgba(212, 175, 55, 0.5);
+            padding-bottom: 10px;
+        }
+        .modal-person-meta {
+            color: var(--color-secondary);
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        .modal-story-body {
+            line-height: 1.9;
+            font-size: 1.1em;
+            color: var(--color-text-dim);
+        }
+        .modal-story-body p {
+            margin-bottom: 15px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1100px) {
+            .map-visual-container { flex-direction: column; }
+            .map-area { width: 100%; }
+            .story-sidebar { 
+                flex: 1 1 auto; 
+                width: 100%; 
+                margin-top: 30px;
+            }
+            .hall-container { padding-left: 5vw; padding-right: 5vw; }
+            .era-hall { width: 280px; margin-right: 40px; }
+        }
+        @media (max-width: 768px) {
+            .epic-title { font-size: 2.8em; }
+            .epic-subtitle { font-size: 1.1em; }
+            .layer-header h1 { font-size: 2.2em; }
+            .ctrl-btn { padding: 12px 25px; font-size: 0.95em; }
+            .hall-nav { width: 50px; height: 50px; }
+            #hall-nav-prev { left: 15px; }
+            #hall-nav-next { right: 15px; }
+            .map-title { align-self: center; }
+        }
+        
+        @media (max-width: 480px) {
+            #history-map { height: 300px; }
+            .story-sidebar { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一层：史诗封面 -->
+    <div id="cover-layer">
+        <div class="container">
+            <h1 class="epic-title">流散之群星</h1>
+            <p class="epic-subtitle">
+                这是一部流散而坚韧的文明史诗。星火肇始于耶路撒冷，渐渐燃成遍布世界的群落。犹太民族用两千年时光，于迁徙中书写了一部名为"大流散"的庞大史诗。
+            </p>
+            <button id="enter-btn"><i class="fas fa-compass"></i> 见证这段旅程</button>
+        </div>
+    </div>
+
+    <!-- 第二层：时空地图 -->
+    <div id="map-layer" class="hidden">
+        <div class="container">
+            <header class="layer-header">
+                <h1><i class="fas fa-globe-americas"></i> 群星之行迹</h1>
+                <p>地图上的红点坐标展示了犹太民族五次决定性的历史转折。点击坐标点，按照历史发生的顺序，一步步了解每个重塑民族命运的时刻。</p>
+            </header>
+
+            <div class="map-visual-container">
+                <!-- 地图区域 -->
+                <div class="map-area">
+                    <div class="map-title"><i class="fas fa-map-marked-alt"></i> 犹太民族大流散地图</div>
+                    <!-- 动态地图 (坐标点由JS生成) -->
+                    <div id="history-map"></div>
+                </div>
+                
+                <!-- 美化后的信息侧边栏 -->
+                <div class="story-sidebar" id="story-sidebar">
+                    <h2 id="current-story-title">探索指南</h2>
+                    <div class="story-year" id="current-story-year">请按顺序探索历史节点</div>
+                    <img id="current-story-img" src="images/map_bg.png" alt="历史地图">
+                    <div class="story-content" id="current-story-content">
+                        <p>点击左侧地图上<strong>闪烁的红色坐标点</strong>。</p>
+                        <p>按照历史发生的顺序，从最早的事件开始探索。每探索完一个历史节点，下一个节点才会出现。</p>
+                        <p>每一次点击，都将揭开一段宏大的历史篇章，了解犹太民族如何跨越地理的阻隔，在流散中坚守其文明的核心。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-controls">
+                <!-- 按照您的要求交换了按钮位置 -->
+                <button class="ctrl-btn" id="back-to-cover-btn">
+                    <i class="fas fa-home"></i> 点我，返回史诗封面
+                </button>
+                <button class="ctrl-btn" id="to-hall-btn">
+                    <i class="fas fa-history"></i> 点我，去看看流散的人们
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三层：记忆长廊 -->
+    <div id="hall-layer" class="hidden">
+        <div class="container">
+            <header class="layer-header">
+                <h1><i class="fas fa-menorah"></i> 记忆之铭</h1>
+                <p>历史的星海由无数个体的微光汇成。漫步于此，触碰那些铭刻在历史中的记忆微光。</p>
+            </header>
+        </div>
+
+        <div class="hall-scroll-wrapper">
+            <div class="hall-container" id="hall-container">
+                <!-- 五个时代展厅与Kosher入口将由JavaScript动态生成 -->
+            </div>
+            <div class="hall-nav" id="hall-nav-prev"><i class="fas fa-chevron-left"></i></div>
+            <div class="hall-nav" id="hall-nav-next"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
+        <button id="back-to-map-btn"><i class="fas fa-arrow-left"></i> 返回时空地图</button>
+    </div>
+
+    <!-- 美观的故事模态框 (替换浏览器弹窗) -->
+    <div class="story-modal" id="story-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <h3 class="modal-person-name" id="modal-person-name">以利以谢</h3>
+            <p class="modal-person-meta" id="modal-person-meta">巴比伦之囚 · 公元前580年 · 前圣殿抄经员</p>
+            <div class="modal-story-body" id="modal-story-body">
+                <!-- 故事内容将通过JS动态填入 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 核心数据 ====================
+        // 宏观历史节点数据 (按照历史顺序排列)
+        const historicalNodes = [
+            {
+                id: 'node1',
+                title: '第一圣殿毁灭与巴比伦之囚',
+                year: '公元前586年',
+                posX: 88.47, posY: 80.21, // 耶路撒冷位置
+                unlocked: true, // 第一个节点默认解锁
+                imgUrl: 'images/node1_babylon.png',
+                content: `<p><strong>尼布甲尼撒二世</strong>的新巴比伦军队攻陷耶路撒冷，第一圣殿被付之一炬。犹太王国的精英被大规模掳往巴比伦，史称"巴比伦之囚"。</p><p>这不仅是政治实体的终结，更是一场深刻的宗教危机。失去圣殿后，流亡者发展出以会堂为中心、以律法研习为基石的新生活方式，为犹太教在失去地理中心后的存续奠定了基石。</p>`,
+                wikiUrl: 'https://zh.wikipedia.org/wiki/巴比倫囚虜' // 维基百科链接
+            },
+            {
+                id: 'node2',
+                title: '第二圣殿毁灭与罗马流散',
+                year: '公元70年',
+                posX: 44.38, posY: 43.05, // 罗马位置
+                unlocked: false, // 初始锁定
+                imgUrl: 'images/node2_rome.png',
+                content: `<p>罗马帝国残酷镇压犹太起义，<strong>提图斯将军</strong>的军团彻底摧毁了耶路撒冷和第二圣殿。犹太人失去了民族的宗教与政治中心。</p><p>此后，犹太人的主体开始向罗马帝国全境乃至更远方流散。拉比犹太教崛起，将宗教权威从祭司转移到学者身上，依靠《塔木德》的口传律法体系，在离散中维持了民族的统一性。</p>`,
+                wikiUrl: 'https://zh.wikipedia.org/wiki/第一次犹太–罗马战争'
+            },
+            {
+                id: 'node3',
+                title: '西班牙的黄金时代与驱逐',
+                year: '公元1492年',
+                posX: 15.48, posY: 51.42, // 西班牙位置
+                unlocked: false, // 初始锁定
+                imgUrl: 'images/node3_spain.png',
+                content: `<p>在收复失地运动的尾声，西班牙天主教双王颁布了<strong>《阿尔罕布拉法令》</strong>，下令所有犹太人要么改宗，要么离开。繁荣了数个世纪的塞法迪犹太文化戛然而止。</p><p>近二十万犹太人被迫流亡，主要前往奥斯曼帝国和北非。这次大驱逐标志着西欧中世纪犹太历史的终结，也强化了犹太社群作为"永恒异乡人"的境遇。</p>`,
+                wikiUrl: 'https://zh.wikipedia.org/wiki/阿尔罕布拉法令'
+            },
+            {
+                id: 'node4',
+                title: '东欧的兴衰与浩劫',
+                year: '公元1933-1945年',
+                posX: 51.22, posY: 6.74, // 波兰位置
+                unlocked: false, // 初始锁定
+                imgUrl: 'images/node4_holocaust.png',
+                content: `<p>纳粹德国实施了针对犹太人的<strong>"最终解决方案"</strong>，旨在进行系统性种族灭绝。约六百万犹太人被害，其中半数来自波兰，东欧犹太社群遭到毁灭性打击。</p><p>这场浩劫（Shoah）的规模与残酷性前所未有，它从根本上撕裂了犹太民族的肌体，并迫使世界重新思考"流散"的含义与民族家园的必要性。</p>`,
+                wikiUrl: 'https://zh.wikipedia.org/wiki/犹太人大屠杀'
+            },
+            {
+                id: 'node5',
+                title: '回归与以色列建国',
+                year: '公元1948年',
+                posX: 86.36, posY: 74.32, // 以色列位置
+                unlocked: false, // 初始锁定
+                imgUrl: 'images/node5_israel.png',
+                content: `<p>随着联合国分治决议的通过，<strong>大卫·本-古里安</strong>正式宣布以色列国成立。这是自罗马时代以来第一个犹太主权国家。</p><p>建国后，来自世界各地的犹太人，特别是大屠杀幸存者和中东犹太社区，开始了大规模的"阿利亚"（回归）。以色列的建立，为持续近两千年的经典"流散"模式画上了句号，开启了犹太历史的新篇章。</p>`,
+                wikiUrl: 'https://zh.wikipedia.org/wiki/以色列建国宣言'
+            }
+        ];
+
+        // 微观个人故事数据
+        // 微观个人故事数据 - 保持原有信物，优化文案
+        const personalStories = [
+            {
+                id: 'person1',
+                name: '以利以谢',
+                era: '巴比伦之囚',
+                year: '公元前580年',
+                location: '巴比伦城郊',
+                occupation: '前耶路撒冷圣殿抄经员',
+                item: '破损的经卷',
+                imgUrl: 'images/artifact1_scroll.png',
+                // 文风：宗教沉思体，富有节奏感和重复结构，体现祭司阶层的思维特点
+                story: `这卷经文的边缘已被火舌舔过，焦痕如地图上的边界。在巴比伦河畔，我每日修复一行，用的是河泥调制的墨，芦苇削尖的笔。十二支派的青年围坐，他们的希伯来语已混杂迦勒底口音。<br><br>
+        
+        "圣殿已焚，律法何存？"青年摩西抚摸着焦痕问道。<br><br>
+        
+        我指向残卷上唯一完整的词："<strong>שְׁמַע（听）</strong>"——听啊，以色列。火能焚毁羊皮，却焚不毁耳中的声音。我们在流亡中学会：当神殿倾颓，会堂兴起；当祭司沉默，拉比开口；当经卷残缺，记忆补全。<br><br>
+        
+        每晚，我们凭记忆复写。儿子问："为何要写已失去的？"我指向正在搭建的草棚："看，那就是新的圣所——由言语建造，由记忆加固。"经卷会朽坏，但口传的律法在离散中生根，比石墙更坚牢。`
+            },
+            {
+                id: 'person2',
+                name: '米利暗',
+                era: '罗马时期',
+                year: '公元73年',
+                location: '罗马帝国境内',
+                occupation: '原耶路撒冷面包师之女',
+                item: '罗马锁链',
+                imgUrl: 'images/artifact2_chain.png',
+                // 文风：感官叙事体，充满触感和质地描写，体现平民阶层的坚韧
+                story: `这锁链比我父亲揉面的手腕还粗。它曾束缚我的脚踝，从耶路撒冷一路叮当至帝国的边缘。如今我把它挂在灶台旁，提醒自己：身体的囚禁，囚禁不住炊烟。<br><br>
+        
+        在罗马的集市，我悄悄揉面团。面粉来自埃及，酵母来自高卢，橄榄油来自希腊——帝国的疆域在我的陶盆里汇聚。但每个安息日，我藏起一块未发酵的面团，烤成最简单的饼。<br><br>
+        
+        邻居的罗马妇人问："为何总做这朴素的饼？"我抚摸着锁链的环扣："<strong>因为有些记忆需要最简单的容器来盛放</strong>。"<br><br>
+        
+        锁链冰冷，但面团温暖；铁环坚硬，但面包柔软。当我在磨盘声中低唱母亲的安息日歌谣，那消失的耶路撒冷便在我的舌尖复活——不是通过宏大的仪式，而是通过面粉与水的朴素结合。`
+            },
+            {
+                id: 'person3',
+                name: '撒母耳·伊本·盖比鲁',
+                era: '西班牙驱逐',
+                year: '1492年',
+                location: '从加的斯港启航的船上',
+                occupation: '医生兼诗人',
+                item: '三语航海图',
+                imgUrl: 'images/artifact3_map.png',
+                // 文风：诗性思辨体，充满隐喻和哲学思考，体现学者阶层的智性特征
+                story: `这张航海图标注着三种语言：阿拉伯文记录星象，希伯来文书写港口，拉丁文注解洋流。在科尔多瓦，我曾用它为三位国王导航——一位穆斯林，一位基督徒，一位犹太人。如今，它指引我驶向未知。<br><br>
+        
+        地图边缘，我用小字写着被遗弃的一切：<br>
+        • 祖母安息日炖菜的秘方<br>
+        • 犹太区会堂第七级台阶的裂痕<br>
+        • 市场香料摊的混合香气<br>
+        • 三种语言在庭院中的和谐回响<br><br>
+        
+        同船的长者看着我的标注："医生，你在绘制什么？新的王国？"<br><br>
+        
+        我摇头："<strong>我在绘制一种没有边界的地图——它的坐标是记忆，它的洋流是语言，它的陆地是散落四处的我们。</strong>"<br><br>
+        
+        海水打湿羊皮，墨迹晕开，三种语言相互渗透。我忽然明白：驱逐令能划定地理的边界，却无法划定记忆的海岸线。`
+            },
+            {
+                id: 'person4',
+                name: '莱娅',
+                era: '浩劫',
+                year: '1943年',
+                location: '波兰某集中营',
+                occupation: '原华沙师范学院学生',
+                item: '编号布片',
+                imgUrl: 'images/artifact4_number.png',
+                // 文风：碎片化叙事体，短促、跳跃、意象密集，反映创伤记忆的断裂感
+                story: `A-14762。他们用这个编号取代了我的名字：莱娅，意为"小母牛"，父亲说这名字代表温柔的力量。<br><br>
+        
+        在营房里，我偷偷记录被夺走的一切：<br>
+        • 母亲周四烤罂粟籽蛋糕的甜香<br>
+        • 父亲研读《塔木德》时眼镜滑落的弧度<br>
+        • 妹妹金色辫梢蝴蝶结的蓝色<br>
+        • 华沙犹太区咖啡馆里意第绪语的低语<br><br>
+        
+        我用七种语言在布片上刻写：波兰语记录地点，德语记录命令，意第绪语记录笑话，希伯来语记录祈祷，法语记录诗歌，匈牙利语记录歌谣，拉丁语记录"我存在"。<br><br>
+        
+        昨晚，卫兵发现了布片。我吞下它。编号在胃里燃烧，但记忆在血液中循环。<br><br>
+        
+        <strong>"记住，"我对新来的女孩低语，"当他们夺走你的名字，你要把名字种在心里。当他们给你编号，你要把编号变成密码。"</strong>`
+            },
+            {
+                id: 'person5',
+                name: '大卫·科恩',
+                era: '回归',
+                year: '1949年',
+                location: '驶往海法的移民船上',
+                occupation: '二战幸存者，前裁缝学徒',
+                item: '拼布旗帜',
+                imgUrl: 'images/artifact5_flag.png',
+                // 文风：抒情写实体，温暖、具象、充满细节，体现重建生活的坚韧
+                story: `我的针线篮装着整个破碎的欧洲：布拉格咖啡馆的蕾丝边、华沙犹太区旗帜的残片、布达佩斯钢琴罩的流苏、阿姆斯特丹窗帘的碎花布、柏林大衣的羊毛衬里。<br><br>
+        
+        在驶往以色列的船上，我缝制这面旗帜：<br>
+        • 蓝色缎子拼接成大卫之星的一角<br>
+        • 金色丝线绣出橄榄枝的轮廓<br>
+        • 红色绒布剪成希伯来字母"ת"的形状<br>
+        • 每片碎布的边缘，我都留着原始的毛边<br><br>
+        
+        邻舱的孤儿问："大卫叔叔，你在缝什么？"<br><br>
+        
+        <strong>"一面能包裹所有人的记忆毯子。"</strong>我答道，针脚细密如时光的缝合。<br><br>
+        
+        船靠海法港时，旗帜完成。它不是规整的矩形，边缘参差如离散的路径。但当我举起它，地中海的阳光穿透布料——每一片碎布都在故土的光照下，恢复了原本的颜色与温度。我们携着缝补过的过去上岸，走向等待编织的未来。`
+            }
+        ];
+
+        // ==================== 全局变量与DOM元素 ====================
+        const layers = {
+            cover: document.getElementById('cover-layer'),
+            map: document.getElementById('map-layer'),
+            hall: document.getElementById('hall-layer')
+        };
+        const historyMap = document.getElementById('history-map');
+        const hallContainer = document.getElementById('hall-container');
+        const storyModal = document.getElementById('story-modal');
+        let currentMapIndex = 0;
+        let hallScrollPosition = 0;
+
+        // ==================== 通用函数 ====================
+        function switchLayer(showId) {
+            Object.keys(layers).forEach(key => layers[key].classList.add('hidden'));
+            document.getElementById(showId).classList.remove('hidden');
+            if (showId === 'map-layer') initMapLayer();
+            if (showId === 'hall-layer') initHallLayer();
+        }
+
+        // ==================== 第二层：地图界面 ====================
+        function initMapLayer() {
+            // 1. 清空地图
+            historyMap.innerHTML = '';
+            
+            // 2. 创建地图点，根据unlocked状态设置样式
+            historicalNodes.forEach((node, index) => {
+                createMapPoint(node, index);
+            });
+            
+            // 3. 默认显示第一个节点的信息
+            if (historicalNodes.length > 0) showNodeInfo(0);
+        }
+
+        // 创建地图点
+        function createMapPoint(node, index) {
+            const point = document.createElement('div');
+            point.className = 'map-point';
+            point.id = `point-${node.id}`;
+            point.style.left = `${node.posX}%`;
+            point.style.top = `${node.posY}%`;
+            point.title = node.title;
+            point.dataset.index = index;
+            
+            // 根据解锁状态设置样式
+            if (!node.unlocked) {
+                point.classList.add('locked');
+            }
+            
+            // 添加点击事件
+            point.addEventListener('click', () => {
+                // 检查是否已解锁
+                if (node.unlocked) {
+                    showNodeInfo(index);
+                    
+                    // 解锁下一个节点（如果存在）
+                    if (index < historicalNodes.length - 1) {
+                        unlockNextNode(index);
+                    }
+                } else {
+                    // 如果未解锁，显示提示
+                    alert('请先探索前一个历史节点！');
+                }
+            });
+            
+            historyMap.appendChild(point);
+        }
+
+        // 解锁下一个节点
+        function unlockNextNode(currentIndex) {
+            const nextIndex = currentIndex + 1;
+            if (nextIndex < historicalNodes.length) {
+                const nextNode = historicalNodes[nextIndex];
+                
+                // 如果已经解锁，直接返回
+                if (nextNode.unlocked) return;
+                
+                // 解锁节点
+                nextNode.unlocked = true;
+                
+                // 找到对应的DOM元素并更新样式
+                const nextPoint = document.getElementById(`point-${nextNode.id}`);
+                if (nextPoint) {
+                    nextPoint.classList.remove('locked');
+                    nextPoint.title = nextNode.title;
+                    
+                    // 添加解锁动画效果
+                    nextPoint.style.animation = 'none';
+                    setTimeout(() => {
+                        nextPoint.style.animation = 'pointPulse 1.5s infinite';
+                    }, 10);
+                    
+                    // 显示解锁提示
+                    showUnlockMessage(nextNode.title);
+                }
+            }
+        }
+
+        // 显示解锁消息
+        function showUnlockMessage(title) {
+            // 创建一个临时提示元素
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(26, 43, 68, 0.95);
+                color: var(--color-primary);
+                padding: 20px 40px;
+                border-radius: 10px;
+                border: 2px solid var(--color-primary);
+                font-family: 'Cinzel', serif;
+                font-size: 1.5em;
+                z-index: 1000;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+                animation: fadeInOut 2.5s ease forwards;
+            `;
+            
+            message.innerHTML = `<i class="fas fa-unlock"></i> 已解锁：${title}`;
+            
+            // 添加到页面
+            document.body.appendChild(message);
+            
+            // 2.5秒后移除
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 2500);
+        }
+
+        // 添加解锁消息动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                30% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 显示节点信息
+        function showNodeInfo(index) {
+            const node = historicalNodes[index];
+            if (!node) return;
+
+            // 构建包含维基链接的内容
+            const contentWithWiki = `
+                ${node.content}
+                <div class="wiki-reference">
+                    <p>欲深入了解这段历史，可阅读维基百科相关词条。</p>
+                    <a href="${node.wikiUrl}" target="_blank" class="wiki-btn">
+                        <i class="fab fa-wikipedia-w"></i> 阅读维基百科词条
+                    </a>
+                </div>
+            `;
+
+            // 更新侧边栏
+            document.getElementById('current-story-title').textContent = node.title;
+            document.getElementById('current-story-year').textContent = node.year;
+            document.getElementById('current-story-img').src = node.imgUrl;
+            document.getElementById('current-story-img').alt = node.title;
+            document.getElementById('current-story-content').innerHTML = contentWithWiki;
+            
+            // 高亮当前地图点
+            document.querySelectorAll('.map-point').forEach(p => p.classList.remove('active'));
+            const point = document.getElementById(`point-${node.id}`);
+            if (point) {
+                point.classList.add('active');
+            }
+            
+            currentMapIndex = index;
+        }
+
+        // ==================== 第三层：记忆长廊 ====================
+        function initHallLayer() {
+            hallContainer.innerHTML = '';
+            hallScrollPosition = 0;
+            updateHallTransform();
+
+            // 1. 创建五个历史人物展厅
+            personalStories.forEach((person, idx) => {
+                const hallDiv = document.createElement('div');
+                hallDiv.className = 'era-hall';
+                hallDiv.innerHTML = `
+                    <div class="era-title">${person.era}</div>
+                    <div class="artifact" data-index="${idx}">
+                        <img src="${person.imgUrl}" class="artifact-img" alt="${person.item}">
+                        <div class="artifact-name">${person.item}</div>
+                    </div>
+                    <p style="color:var(--color-text-dim); margin-top:15px; text-align:center;">${person.name}， ${person.year}</p>
+                `;
+                hallDiv.querySelector('.artifact').addEventListener('click', () => openStoryModal(person));
+                hallContainer.appendChild(hallDiv);
+            });
+
+            // 2. 创建第六个特殊展厅：Kosher聊天室入口
+            const kosherHallDiv = document.createElement('div');
+            kosherHallDiv.className = 'era-hall kosher-hall';
+            kosherHallDiv.innerHTML = `
+                <div class="era-title">与智者对话</div>
+                <p style="color: var(--color-text-dim); text-align: center; margin-bottom: 25px; line-height: 1.5;">
+                    这段历史是否引发了你的思考？<br>关于流散、身份或文明，你可以与一个遵循犹太律法原则的AI展开更深入的探讨。
+                </p>
+                <a href="https://kosher.chat" target="_blank" class="chat-enter-btn">
+                    <i class="fas fa-robot"></i> 或许，你也可以直接和Rabbi聊聊？
+                </a>
+                <p style="font-size:0.85em; color: var(--color-text-dim); margin-top: 20px; text-align: center;">
+                    * 通过 Kosher.Chat 探索
+                </p>
+            `;
+            hallContainer.appendChild(kosherHallDiv);
+        }
+
+        // 打开美观的故事模态框
+        function openStoryModal(person) {
+            document.getElementById('modal-person-name').textContent = person.name;
+            document.getElementById('modal-person-meta').textContent = `${person.era} · ${person.year} · ${person.location} · ${person.occupation}`;
+            document.getElementById('modal-story-body').innerHTML = `<p>${person.story}</p>`;
+
+            // 显示模态框
+            storyModal.style.display = 'flex';
+        }
+
+        // 长廊滚动控制
+        document.getElementById('hall-nav-next').addEventListener('click', () => {
+            const hallWidth = 320 + 70; // 展厅宽度 + 右边距
+            const maxScroll = -(hallContainer.children.length - 1) * hallWidth;
+            if (hallScrollPosition > maxScroll) {
+                hallScrollPosition -= hallWidth;
+                updateHallTransform();
+            }
+        });
+        
+        document.getElementById('hall-nav-prev').addEventListener('click', () => {
+            const hallWidth = 320 + 70;
+            if (hallScrollPosition < 0) {
+                hallScrollPosition += hallWidth;
+                updateHallTransform();
+            }
+        });
+        
+        function updateHallTransform() {
+            hallContainer.style.transform = `translateX(${hallScrollPosition}px)`;
+        }
+
+        // ==================== 事件绑定 ====================
+        // 层间切换
+        document.getElementById('enter-btn').addEventListener('click', () => switchLayer('map-layer'));
+        document.getElementById('to-hall-btn').addEventListener('click', () => switchLayer('hall-layer'));
+        document.getElementById('back-to-cover-btn').addEventListener('click', () => switchLayer('cover-layer'));
+        document.getElementById('back-to-map-btn').addEventListener('click', () => switchLayer('map-layer'));
+
+        // 模态框关闭事件
+        document.getElementById('close-modal').addEventListener('click', () => {
+            storyModal.style.display = 'none';
+        });
+        // 点击模态框背景也可以关闭
+        storyModal.addEventListener('click', (e) => {
+            if (e.target === storyModal) {
+                storyModal.style.display = 'none';
+            }
+        });
+
+        // 初始显示封面层
+        window.addEventListener('load', () => switchLayer('cover-layer'));
+    </script>
+</body>
+</html>
